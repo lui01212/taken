@@ -67,7 +67,6 @@ fragment ActorIdentity on Actor {
   ... on Bot { databaseId }
   ... on Organization { databaseId }
   ... on Mannequin { databaseId }
-  ... on EnterpriseUserAccount { databaseId }
 }
 
 query IssueVerdict(
@@ -122,13 +121,12 @@ query IssueVerdict(
       pageInfo { hasNextPage endCursor }
       nodes { mergedAt updatedAt }
     }
-      defaultBranchRef {
-        target {
-          ... on Commit {
-            history(first: 100, after: $historyAfter, since: $since) {
-              pageInfo { hasNextPage endCursor }
-              nodes { author { user { login databaseId } email } }
-            }
+    defaultBranchRef {
+      target {
+        ... on Commit {
+          history(first: 100, after: $historyAfter, since: $since) {
+            pageInfo { hasNextPage endCursor }
+            nodes { author { user { login databaseId } email } }
           }
         }
       }
@@ -146,7 +144,6 @@ fragment ActorIdentity on Actor {
   ... on Bot { databaseId }
   ... on Organization { databaseId }
   ... on Mannequin { databaseId }
-  ... on EnterpriseUserAccount { databaseId }
 }
 
 query IssuePhase1(

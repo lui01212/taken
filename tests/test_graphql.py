@@ -227,6 +227,14 @@ def test_raise_for_errors_malformed_entries_fail_closed(payload):
     assert not isinstance(excinfo.value, checks.RateLimitError)
 
 
+@pytest.mark.parametrize("name", ["ISSUE_QUERY", "PHASE1_ISSUE_QUERY", "REPO_STAGES_QUERY"])
+def test_queries_have_balanced_braces(name):
+    # A stray brace is a syntax error on GitHub's side, which the REST
+    # fallback hides: every check still answers, only slower.
+    query = getattr(graphql, name)
+    assert query.count("{") == query.count("}")
+
+
 # --- subprocess transport (path B) -----------------------------------------
 
 
@@ -1048,7 +1056,10 @@ def test_thread_session_registry_does_not_keep_finished_threads_alive(monkeypatc
 def test_issue_query_requests_database_id():
     assert "databaseId" in graphql.ISSUE_QUERY
     assert "...ActorIdentity" in graphql.ISSUE_QUERY
-    assert "... on EnterpriseUserAccount { databaseId }" in graphql.ISSUE_QUERY
+    # GitHub's EnterpriseUserAccount has no databaseId; asking for it fails
+    # the whole query.
+    for query in (graphql.ISSUE_QUERY, graphql.PHASE1_ISSUE_QUERY):
+        assert "EnterpriseUserAccount" not in query
     assert "assignees(first: 20) { nodes { login databaseId } }" in graphql.ISSUE_QUERY
     assert "nodes { author { user { login databaseId } email } }" in graphql.ISSUE_QUERY
 
